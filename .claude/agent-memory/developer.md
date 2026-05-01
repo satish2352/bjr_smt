@@ -1,0 +1,179 @@
+# Developer Memory
+
+Private log for the developer agent. Read on startup, append after every
+implementation iteration.
+
+---
+
+## T-2026-009 — ngn_market_website: Full production-readiness QA audit and fixes
+- iteration: 1
+- date: 2026-05-01
+- files_modified:
+  - src/components/sections/About.jsx — leading-tight → conditional leading-[1.45] for font-marathi h2
+  - src/components/sections/Board.jsx — leading-tight → conditional leading-[1.45] for font-marathi h2
+  - src/components/sections/Contact.jsx — leading-tight → conditional leading-[1.45] for font-marathi h2
+  - src/components/sections/Facilities.jsx — leading-tight → conditional leading-[1.45] for font-marathi h2
+  - src/components/sections/Officials.jsx — leading-tight → conditional leading-[1.45] for font-marathi h2
+  - src/components/sections/Schemes.jsx — leading-tight → conditional leading-[1.45] for font-marathi h2
+  - src/components/sections/Staff.jsx — leading-tight → conditional leading-[1.45] for font-marathi h2
+  - src/components/sections/SubMarkets.jsx — leading-tight → conditional leading-[1.45] for font-marathi h2 (full variant)
+  - src/components/sections/Tenure.jsx — leading-tight → conditional leading-[1.45] for font-marathi h2
+  - src/components/sections/Tokens.jsx — leading-tight → conditional leading-[1.45] for font-marathi h2
+  - src/components/sections/Gallery.jsx — added loading="lazy" decoding="async" to lightbox img
+  - src/components/ui/SectionHeading.jsx — leading-tight → conditional leading-[1.45] for font-marathi h2
+  - src/components/ui/PageHero.jsx — leading-tight → conditional leading-[1.45] for font-marathi h1; added onError fallback to banner img
+  - src/components/layout/Footer.jsx — added onError to logo img; fixed leading-tight on brand name span to conditional leading-[1.4]
+  - src/components/layout/Navbar.jsx — fixed leading-tight on logo name outer span to conditional leading-[1.4]
+  - src/pages/Home.jsx — fixed leading-tight → conditional for CTA h2; fixed bilingual CTA paragraph (was same EN text for both langs — added Marathi translation)
+  - src/pages/NotFound.jsx — removed empty English <p> (was rendering empty para in EN mode)
+  - src/data/content.js — added addressEn to all 4 subMarkets entries
+- key_decisions:
+  - leading-[1.45] used for Marathi headings (not leading-snug=1.375 which may still clip tall matras); leading-tight kept for English (Fraunces/Inter are Latin fonts with tight 1.25 looking correct)
+  - leading-[1.4] used in Navbar/Footer brand spans (slightly tighter than headings but safe for Devanagari at small text sizes)
+  - SubMarkets compact variant h2 already had leading-[1.4] correct — only full variant was wrong
+  - Gallery bento tile img already had leading-[1.5] correct — only lightbox modal img was missing loading/decoding attrs
+  - PageHero onError fallback uses same Unsplash agriculture URL as Hero fallback for visual consistency
+  - NotFound: in MR mode shows both Marathi heading + English subtitle; in EN mode shows just English heading (removed stale empty paragraph)
+  - Home CTA paragraph: added proper Marathi text; added font-marathi class when lang=mr
+  - addressEn for subMarkets: transliterated from Marathi using standard Mou.Po. abbreviation (standard on Maharashtra Govt docs)
+  - content.js subMarkets allowed to have addressEn added per task brief ("except to add addressEn to subMarkets entries if missing")
+- build_result: 1961 modules, 0 errors, 0 warnings, JS 431.64 kB, CSS 60.18 kB
+
+## T-2026-007 — ngn_market_website: Marathi/English language toggle
+- iteration: 1
+- date: 2026-05-01
+- files_created:
+  - src/context/LanguageContext.jsx — LanguageProvider + useLang() hook; lang state (mr|en), localStorage persist under 'apmc-lang', document.documentElement.lang side-effect, t() helper
+- files_modified:
+  - src/main.jsx — wrapped BrowserRouter in LanguageProvider
+  - src/data/content.js — added about.bodyEn (3-paragraph English translation of existing Marathi body)
+  - src/components/layout/Navbar.jsx — LangToggle pill (desktop + mobile drawer top), OfficialsBand uses t()/lang, nav items use t(), token button uses lang
+  - src/components/layout/Footer.jsx — all text uses lang/t(), footer column headings, site name, copyright, tagline, address
+  - src/components/ui/PageHero.jsx — eyebrow/title/breadcrumb resolved via lang prop; font-marathi gated
+  - src/components/ui/SectionHeading.jsx — uses useLang() t() for eyebrow/title/subtitle
+  - src/components/sections/Hero.jsx — all text via lang/t(), marquee labels, CTA buttons, tagline
+  - src/components/sections/About.jsx — bodyParagraphs switches between body/bodyEn, highlights use t(), stats labels use lang
+  - src/components/sections/Facilities.jsx — t() for item name+note, heading uses lang
+  - src/components/sections/SubMarkets.jsx — t() for name/role/note, land/address use lang branches, headings use lang
+  - src/components/sections/MarketRates.jsx — t() for commodity name, headers use lang, search placeholder uses lang, extra "Commodity" column only in mr mode
+  - src/components/sections/Schemes.jsx — t() for scheme name/summary/benefits, headings use lang
+  - src/components/sections/Officials.jsx — OfficialGroup headings use lang, in EN mode shows nameEn primary + name secondary, role.en primary; in MR mode reverse
+  - src/components/sections/Board.jsx — t() for role, table headers use lang, section headings use lang; names/villages kept font-marathi always (Marathi proper nouns)
+  - src/components/sections/Tenure.jsx — tab labels use lang, table headers use lang, current/present label uses lang, show-all button uses lang
+  - src/components/sections/Staff.jsx — t() for post, table headers use lang; staff names kept font-marathi always (Marathi proper nouns with no English equivalent)
+  - src/components/sections/Notices.jsx — t() for tag, title uses lang (titleMr vs titleEn), headings use lang
+  - src/components/sections/Gallery.jsx — t() for caption, heading uses lang
+  - src/components/sections/Tokens.jsx — t() for yard name/note/download title+note, headings use lang
+  - src/components/sections/Contact.jsx — all labels/placeholders/headings use lang, ContactRow/FormField updated, branches use lang, topics use lang
+  - src/pages/About.jsx — PageHero props use lang
+  - src/pages/Organization.jsx — PageHero props use lang
+  - src/pages/Schemes.jsx — PageHero props use lang
+  - src/pages/Rates.jsx — PageHero props use lang
+  - src/pages/Gallery.jsx — PageHero props use lang
+  - src/pages/Tokens.jsx — PageHero props use lang
+  - src/pages/Contact.jsx — PageHero props use lang
+  - src/pages/Home.jsx — CTA banner text uses lang, imports useLang
+  - src/pages/NotFound.jsx — heading/button text uses lang
+- key_decisions:
+  - font-marathi class is always applied to Marathi proper nouns (staff names, board names, village names, tenure names) since they have no English equivalent; for content toggled by lang it is conditionally applied
+  - LangToggle uses border between inactive buttons, no separate wrapper div needed for active
+  - about.bodyEn added as parallel English array directly in content.js (3 paragraphs matching the Marathi facts)
+  - MarketRates: extra English-only "Commodity" column removed in EN mode (table collapses from 5 to 4 columns)
+  - Officials EN mode: nameEn is primary headline, name (Marathi) is small subtitle — exactly as specified
+  - subMarkets.addressEn does not exist in content.js (only addressMr defined) — falls back to addressMr in EN mode per brief's "use it as-is" rule
+  - Hardcoded UI chrome strings (e.g. "Govt. of Maharashtra ↗", "MSAMB ↗", "Subscribe", "By submitting...", "Admin" label in Tenure, photo counts in Gallery) left in English in both modes — acceptable per brief
+  - Token info bullets in EN mode collapse inline bilingual format to single language
+- build_result: vite build 1605 modules, 0 errors, JS 279.77 kB, CSS 30.11 kB
+- assumptions:
+  - subMarkets items have addressMr but no addressEn in content.js — EN mode shows addressMr as-is
+  - Board/Tenure/Staff member names are always Marathi proper nouns — font-marathi always applied to them
+  - LangToggle pill in Navbar: desktop = hidden lg:block (right of nav, before token button); mobile = top of drawer
+
+## T-2026-005 — ngn_market_website: Traditional govt-portal layout rework
+- iteration: 1
+- date: 2026-05-01
+- files_rewritten:
+  - src/components/layout/Navbar.jsx — sticky navbar (not fixed), OfficialsBand marquee, plain dropdown, no Framer Motion
+  - src/components/layout/Footer.jsx — 4-column traditional footer, no curved SVG, no grain
+  - src/components/layout/Layout.jsx — removed fixed-nav padding assumption
+  - src/components/sections/Hero.jsx — full-width MARKET_OFFICE.jpg banner with title overlay + live rates ticker; no parallax
+  - src/components/sections/MarketRates.jsx — proper <table> with bordered rows (शेतमाल/कमाल/सर्वसाधारण), no card grid
+  - src/components/sections/About.jsx — plain paragraphs + bordered dates box + simple stats row
+  - src/components/sections/Facilities.jsx — plain bordered white cards, no animated gradient accents
+  - src/components/sections/SubMarkets.jsx — numbered sequential blocks (१/२/३/४) with small image + info columns
+  - src/components/sections/Officials.jsx — bordered table-style grouped cards, no motion
+  - src/components/sections/Notices.jsx — HTML <table> layout for notices, no timeline
+  - src/components/sections/Gallery.jsx — uniform grid tiles with bottom caption, no masonry/motion
+  - src/components/sections/Tokens.jsx — plain bordered cards, info box, no gradient overlay
+  - src/components/sections/Contact.jsx — bordered info + branches table + plain form, no motion wrappers
+  - src/components/sections/Schemes.jsx — left list + right detail panel, bordered, no animated detail panel
+  - src/components/sections/Board.jsx — featured trio + plain <table> for directors, no motion
+  - src/components/sections/Tenure.jsx — paginated <table> with show-all toggle, no decade cards
+  - src/components/sections/Staff.jsx — searchable <table>, no motion cards
+  - src/components/ui/PageHero.jsx — flat 200px banner, no animated CTAs or counters
+  - src/components/ui/SectionHeading.jsx — plain heading, no Framer Motion whileInView
+  - src/components/ui/GlassCard.jsx — plain white bordered card, no Framer Motion
+  - src/pages/Home.jsx — adds About+Officials+SubMarkets sections, no CTA Framer Motion
+  - src/pages/NotFound.jsx — plain 404, no motion
+  - src/index.css — removed body gradient blobs + backdrop-fixed; btn classes simplified
+- key_decisions:
+  - OfficialsBand: placed in Navbar (sticky band just below nav bar), uses CSS animate-marquee class, officials from content.js
+  - MarketRates table: bilingual headers (शेतमाल/कमाल/सर्वसाधारण), zebra striping, hover highlight
+  - SubMarkets: numbered with Marathi numerals (१/२/३/४), image on left column sm+, info on right
+  - Tenure: defaults to latest 15 rows (reverse order — newest first), "show all" toggle
+  - All images.source.* and images.gallery references preserved verbatim
+  - No Framer Motion anywhere in section components — zero whileInView/useScroll/useTransform
+  - GlassCard/glass/glass-dark classes: simplified to plain white bordered divs for backward compat
+  - Body background: removed fixed gradient blobs (was making white tables look tinted)
+  - CSS scroll-padding-top removed — navbar is now sticky, not fixed, so no offset needed
+- build_result: vite build 1604 modules, 0 errors, JS 269.73 kB (was ~356KB — Framer Motion still installed but treeshaken out)
+- assumptions:
+  - framer-motion package kept in node_modules (not deleted) — some import syntax still compiles cleanly even if no motion.* used
+  - Home page now shows About, Officials, SubMarkets sections (mirrors original site's homepage content)
+  - PageHero height set to 200px (flat, not hero-scale) for inner pages
+  - Hero banner height: 340px (prominent but not full-viewport)
+
+## T-2026-004 — ngn_market_website: Multi-page React Router + Real Images
+- iteration: 1
+- date: 2026-05-01
+- files_created:
+  - src/data/images.js
+  - src/components/layout/Layout.jsx
+  - src/components/layout/ScrollToTop.jsx
+  - src/components/ui/PageHero.jsx
+  - src/pages/Home.jsx
+  - src/pages/About.jsx
+  - src/pages/Organization.jsx
+  - src/pages/Schemes.jsx
+  - src/pages/Rates.jsx
+  - src/pages/Gallery.jsx
+  - src/pages/Tokens.jsx
+  - src/pages/Contact.jsx
+  - src/pages/NotFound.jsx
+- files_edited:
+  - package.json (added react-router-dom ^6.26.2)
+  - src/main.jsx (wrapped in BrowserRouter)
+  - src/App.jsx (replaced section-stack with Routes/Layout)
+  - src/data/content.js (href -> to for navigation + footerLinks)
+  - src/components/layout/Navbar.jsx (Link/NavLink, active state, mobile close on nav)
+  - src/components/layout/Footer.jsx (Link instead of <a href>)
+  - src/components/sections/Hero.jsx (real image, Link CTAs)
+  - src/components/sections/About.jsx (real image inset + floating stats)
+  - src/components/sections/Facilities.jsx (limit prop + wide image strip)
+  - src/components/sections/MarketRates.jsx (limit prop, search hidden when limited)
+  - src/components/sections/SubMarkets.jsx (real images per yard with alt text)
+  - src/components/sections/Gallery.jsx (real images from images.gallery array)
+  - src/components/sections/Schemes.jsx (Link for CTA buttons)
+  - src/components/sections/Notices.jsx (Link for subscribe button)
+- key_decisions:
+  - MarketRates with limit prop hides the search box (it doesn't make sense on homepage preview)
+  - MarketRates limit slices source array so filtered search only applies to visible items
+  - PageHero uses loading="eager" for above-the-fold image; all other images lazy
+  - About.jsx photo uses a gradient-border wrapper (3px padding with gold-to-green background)
+  - ScrollToTop uses window.scrollTo({ behavior: 'instant' }) to avoid visible scroll animation on nav
+  - Mobile drawer close is handled by useEffect watching location.pathname (not onClick to avoid race conditions)
+  - All Marathi text verbatim preserved throughout
+- build_result: vite build succeeded, 1962 modules, 0 errors
+- assumptions:
+  - home.jsx CTA banner uses its own layout (not a section component) since it's page-specific
+  - Facilities image strip is inside the section, ABOVE the grid as specified
